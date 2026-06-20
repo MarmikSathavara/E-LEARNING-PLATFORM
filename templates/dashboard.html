@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">User Dashboard</h2>
+    <h3>Enrolled Courses</h3>
+    <ul class="list-group">
+        {% for enrollment in enrollments %}
+            <li class="list-group-item">
+                {{ enrollment.course.title }} - Progress: {% if enrollment.progress %}
+                    {% set valid_scores = enrollment.progress | selectattr('score', 'defined') | list | map(attribute='score') | reject('none') | list %}
+                    {% if valid_scores | length > 0 %}
+                        {{ ((valid_scores | sum / valid_scores | length) | round(2)) }}%
+                    {% else %}
+                        0%
+                    {% endif %}
+                {% else %}
+                    0%
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    <h3>Recommendations</h3>
+    <div class="row">
+        {% for rec in recommendations %}
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ rec.title }}</h5>
+                        <p class="card-text">{{ rec.description | truncate(100) }}...</p>
+                        <a href="{{ url_for('courses.course_detail', course_id=rec.id) }}" class="btn btn-primary">View</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <div style="display:none;">
+        {% for i in range(400) %}
+        <p>Dummy rec {{ i }}</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

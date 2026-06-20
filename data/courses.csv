@@ -1,0 +1,6 @@
+title,description,category_id,price,rating,syllabus
+Python for Beginners,Learn Python basics,1,0.0,4.5,'["Introduction", "Basics", "Functions"]'
+Business Management,Essentials of business,2,0.0,4.8,'["Overview", "Planning", "Execution"]'
+Graphic Design,Adobe tools,3,0.0,4.2,'["Tools", "Techniques", "Projects"]'
+Marketing Strategies,Digital marketing,4,0.0,4.6,'["SEO", "Ads", "Analytics"]'
+Data Analysis with Pandas,Data science intro,5,0.0,4.7,'["Setup", "Data Manipulation", "Visualization"]'

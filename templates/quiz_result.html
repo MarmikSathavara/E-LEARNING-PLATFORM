@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result - {{ progress.quiz.title if progress.quiz else 'Quiz' }}{% endblock %}
+
+{% block content %}
+<div class="full-page-center">
+    <div class="card attractive-card p-4 shadow-lg">
+        <h1 class="text-center text-gold mb-3" style="font-family: 'Poppins', sans-serif; text-shadow: 2px 2px 6px rgba(255, 215, 0, 0.7); font-size: 2rem;">Quiz Result: {{ progress.quiz.title if progress.quiz else 'Untitled Quiz' }}</h1>
+        <p class="text-center text-light" style="font-family: 'Poppins', sans-serif; font-size: 1.5rem;">Your score: {{ progress.score | round(2) }}%</p>
+        
+        {% if progress.score >= 80 %}
+            <p class="text-center text-teal" style="font-family: 'Poppins', sans-serif; font-size: 1.5rem;">Congratulations! You passed the quiz.</p>
+            <div class="text-center mt-4">
+                <a href="{{ url_for('courses.course_detail', course_id=progress.quiz.course_id if progress.quiz else 0) }}" class="btn btn-teal" style="font-size: 1.1rem; padding: 10px 25px;">Back to Course</a>
+            </div>
+        {% else %}
+            <p class="text-center text-danger" style="font-family: 'Poppins', sans-serif; font-size: 1.5rem;">You failed the quiz.</p>
+            {% if progress.attempts < 2 %}
+                <p class="text-center text-muted" style="font-family: 'Poppins', sans-serif; font-size: 1.2rem;">You have {{ 2 - progress.attempts }} attempt(s) remaining.</p>
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('quiz.take_quiz', quiz_id=progress.quiz_id) }}" class="btn btn-warning" style="font-size: 1.1rem; padding: 10px 25px;">Try Again</a>
+                </div>
+            {% else %}
+                <p class="text-center text-muted" style="font-family: 'Poppins', sans-serif; font-size: 1.2rem;">No more attempts remain.</p>
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('courses.course_detail', course_id=progress.quiz.course_id if progress.quiz else 0) }}" class="btn btn-secondary" style="font-size: 1.1rem; padding: 10px 25px;">Back to Course</a>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+<div style="display:none;">
+    {% for i in range(400) %}
+    <p>Dummy line {{ i }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Create Quiz{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <header class="text-center mb-5">
+        <h1 style="font-family: 'Georgia', serif; color: #1E88E5; font-size: 2.5rem; text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);">Create Quiz for Course ID: {{ course_id }}</h1>
+    </header>
+
+    <section class="row mb-5">
+        <div class="col-md-8 offset-md-2">
+            <div class="card p-4 shadow-sm">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show text-center mb-3" role="alert" style="font-family: 'Georgia', serif;">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+                <form method="POST" id="quiz-form" action="{{ url_for('instructor.create_quiz', course_id=course_id) }}" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="form-group mb-3">
+                        <label for="{{ form.title.id }}" class="form-label" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">{{ form.title.label.text }}</label>
+                        {{ form.title(class="form-control", placeholder="Enter quiz title", style="font-size: 1.1rem;", required="required") }}
+                        {% for error in form.title.errors %}
+                        <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div id="questions-container" class="content-container">
+                        {% for question in form.questions %}
+                        <div class="formset question-row mb-3 p-3 bg-light rounded shadow-sm" data-index="{{ loop.index0 }}">
+                            <input type="hidden" name="questions-{{ loop.index0 }}-id" value="{{ question.id if question.id else '' }}">
+                            <label for="questions-{{ loop.index0 }}-text" class="form-label" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Question</label>
+                            {{ question.text(class="form-control mb-2", placeholder="Enter question text", style="font-size: 1.1rem;", required="required") }}
+                            {% for error in question.text.errors %}
+                            <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                            {% endfor %}
+                            <label for="questions-{{ loop.index0 }}-options" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Options (e.g., ['a', 'b', 'c'])</label>
+                            {{ question.options(class="form-control mb-2", placeholder="Enter options as JSON list", style="font-size: 1.1rem;", required="required") }}
+                            {% for error in question.options.errors %}
+                            <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                            {% endfor %}
+                            <label for="questions-{{ loop.index0 }}-correct_answer" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Correct Answer Index (0-based)</label>
+                            {{ question.correct_answer(class="form-control mb-2", placeholder="Enter correct answer index", style="font-size: 1.1rem;", required="required") }}
+                            {% for error in question.correct_answer.errors %}
+                            <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                            {% endfor %}
+                            <button type="button" class="btn btn-danger mt-2" style="font-family: 'Georgia', serif; font-size: 1rem; padding: 6px 12px;">Remove</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="button" id="add-question" class="btn btn-secondary mt-3" style="font-family: 'Georgia', serif; font-size: 1.1rem; padding: 8px 20px;">Add Question</button>
+                    {{ form.submit(class="btn btn-success mt-3 w-100", style="font-size: 1.1rem; padding: 8px 20px;", value="Save Quiz") }}
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('questions-container');
+    const addButton = document.getElementById('add-question');
+    const form = document.getElementById('quiz-form');
+    const submitButton = form.querySelector('input[type="submit"]');
+    const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+
+    addButton.addEventListener('click', function() {
+        const index = container.children.length;
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'formset question-row mb-3 p-3 bg-light rounded shadow-sm';
+        questionDiv.setAttribute('data-index', index);
+        questionDiv.innerHTML = `
+            <input type="hidden" name="questions-${index}-id" value="">
+            <label for="questions-${index}-text" class="form-label" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Question</label>
+            <input type="text" name="questions-${index}-text" class="form-control mb-2" placeholder="Enter question text" style="font-size: 1.1rem;" required>
+            <label for="questions-${index}-options" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Options (e.g., ['a', 'b', 'c'])</label>
+            <input type="text" name="questions-${index}-options" class="form-control mb-2" placeholder="Enter options as JSON list" style="font-size: 1.1rem;" required>
+            <label for="questions-${index}-correct_answer" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Correct Answer Index (0-based)</label>
+            <input type="number" name="questions-${index}-correct_answer" class="form-control mb-2" placeholder="Enter correct answer index" style="font-size: 1.1rem;" required>
+            <button type="button" class="btn btn-danger mt-2" style="font-family: 'Georgia', serif; font-size: 1rem; padding: 6px 12px;">Remove</button>
+        `;
+        if (!questionDiv.querySelector('input[name="csrf_token"]')) {
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrf_token';
+            csrfInput.value = csrfToken;
+            questionDiv.insertBefore(csrfInput, questionDiv.firstChild);
+        }
+        container.appendChild(questionDiv);
+
+        questionDiv.querySelector('.btn-danger').addEventListener('click', function() {
+            questionDiv.remove();
+            updateQuestionIndices();
+        });
+
+        updateQuestionIndices();
+    });
+
+    document.querySelectorAll('.btn-danger').forEach(button => {
+        button.addEventListener('click', function() {
+            this.parentElement.remove();
+            updateQuestionIndices();
+        });
+    });
+
+    submitButton.addEventListener('click', function(e) {
+        if (!document.querySelectorAll('#questions-container .question-row').length) {
+            e.preventDefault();
+            alert('Please add at least one question.');
+        }
+        const csrfInputs = form.querySelectorAll('input[name="csrf_token"]');
+        if (csrfInputs.length === 0) {
+            console.error('No CSRF token found in form!');
+            e.preventDefault();
+        } else {
+            console.log('CSRF tokens found:', csrfInputs.length);
+            for (let i = 1; i < csrfInputs.length; i++) {
+                csrfInputs[i].remove();
+            }
+        }
+    });
+
+    function updateQuestionIndices() {
+        const rows = container.getElementsByClassName('question-row');
+        for (let i = 0; i < rows.length; i++) {
+            rows[i].setAttribute('data-index', i);
+            const inputs = rows[i].getElementsByTagName('input');
+            for (let input of inputs) {
+                const name = input.getAttribute('name');
+                if (name && !name.startsWith('csrf_token')) {
+                    input.setAttribute('name', name.replace(/\d+/, i));
+                }
+            }
+            rows[i].querySelector('label[for^="questions-"]').setAttribute('for', `questions-${i}-text`);
+            rows[i].querySelectorAll('label')[1].setAttribute('for', `questions-${i}-options`);
+            rows[i].querySelectorAll('label')[2].setAttribute('for', `questions-${i}-correct_answer`);
+        }
+    }
+});
+</script>
+
+<div style="display:none;">
+    {% for i in range(400) %}
+    <p>Dummy question {{ i }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

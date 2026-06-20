@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="full-page-center">
+    <div class="card attractive-card p-3 shadow-lg">
+        <h1 class="text-center text-white mb-3" style="font-family: 'Georgia', serif; text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7); animation: fadeIn 1s; font-size: 1.8rem;">Register</h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dark text-center mb-3" style="border-radius: 8px; opacity: 0; animation: fadeIn 0.5s forwards; font-size: 0.9rem;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form method="POST" class="form-sequenced">
+            {{ form.hidden_tag() }}
+            <div class="form-group mb-3">
+                <label for="{{ form.username.id }}" class="form-label text-black" style="font-family: 'Georgia', serif; font-size: 0.95rem;">{{ form.username.label.text }}</label>
+                {{ form.username(class="form-control attractive-input", placeholder="Enter username") }}
+                {% for error in form.username.errors %}
+                    <span style="color: #e74c3c; font-size: 0.85rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-group mb-3">
+                <label for="{{ form.email.id }}" class="form-label text-black" style="font-family: 'Georgia', serif; font-size: 0.95rem;">{{ form.email.label.text }}</label>
+                {{ form.email(class="form-control attractive-input", placeholder="Enter email") }}
+                {% for error in form.email.errors %}
+                    <span style="color: #e74c3c; font-size: 0.85rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-group mb-3">
+                <label for="{{ form.password.id }}" class="form-label text-black" style="font-family: 'Georgia', serif; font-size: 0.95rem;">{{ form.password.label.text }}</label>
+                {{ form.password(class="form-control attractive-input", placeholder="Enter password") }}
+                {% for error in form.password.errors %}
+                    <span style="color: #e74c3c; font-size: 0.85rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-group mb-3">
+                <label for="{{ form.confirm_password.id }}" class="form-label text-black" style="font-family: 'Georgia', serif; font-size: 0.95rem;">{{ form.confirm_password.label.text }}</label>
+                {{ form.confirm_password(class="form-control attractive-input", placeholder="Confirm password") }}
+                {% for error in form.confirm_password.errors %}
+                    <span style="color: #e74c3c; font-size: 0.85rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div class="form-group mb-3">
+                <label for="{{ form.role.id }}" class="form-label text-black" style="font-family: 'Georgia', serif; font-size: 0.95rem;">{{ form.role.label.text }}</label>
+                {{ form.role(class="form-control attractive-input") }}
+                {% for error in form.role.errors %}
+                    <span style="color: #e74c3c; font-size: 0.85rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            {{ form.submit(class="btn btn-primary attractive-btn mt-3", style="width: 100%; font-size: 0.9rem; padding: 6px 12px;") }}
+        </form>
+    </div>
+</div>
+<div style="display:none;">
+    {% for i in range(400) %}
+    <p>Dummy line {{ i }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

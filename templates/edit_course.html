@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Course - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center text-black mb-4" style="font-family: 'Georgia', serif; text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7); font-size: 2rem;">Edit Course</h2>
+    <div class="card p-4 shadow-sm" style="font-family: 'Georgia', serif;">
+        <form method="POST" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+                <label for="{{ form.title.id }}" class="form-label text-black" style="font-size: 1.1rem;">{{ form.title.label.text }}</label>
+                {{ form.title(class="form-control", style="font-size: 1.1rem;") }}
+            </div>
+            <div class="mb-3">
+                <label for="{{ form.description.id }}" class="form-label text-black" style="font-size: 1.1rem;">{{ form.description.label.text }}</label>
+                {{ form.description(class="form-control", style="font-size: 1.1rem;") }}
+            </div>
+            <div class="mb-3">
+                <label for="{{ form.price.id }}" class="form-label text-black" style="font-size: 1.1rem;">{{ form.price.label.text }}</label>
+                {{ form.price(class="form-control", style="font-size: 1.1rem;") }}
+            </div>
+            <div class="mb-3">
+                <label for="{{ form.category_id.id }}" class="form-label text-black" style="font-size: 1.1rem;">{{ form.category_id.label.text }}</label>
+                {{ form.category_id(class="form-select", style="font-size: 1.1rem;") }}
+            </div>
+
+            <!-- Syllabus Section -->
+            <h3 class="text-black mb-3" style="font-size: 1.5rem;">Syllabus</h3>
+            {% for content_form in form.contents.entries %}
+            <div class="card mb-3 p-3 bg-light" style="font-size: 1.1rem;">
+                <div class="mb-2">
+                    <label for="{{ content_form.title.id }}" class="form-label text-black">Title</label>
+                    {{ content_form.title(class="form-control", style="font-size: 1.1rem;") }}
+                </div>
+                <div class="mb-2">
+                    <label for="{{ content_form.description.id }}" class="form-label text-black">Description</label>
+                    {{ content_form.description(class="form-control", style="font-size: 1.1rem;") }}
+                </div>
+                <div class="mb-2">
+                    <label for="{{ content_form.type.id }}" class="form-label text-black">Type</label>
+                    {{ content_form.type(class="form-select", style="font-size: 1.1rem;") }}
+                </div>
+                <div class="mb-2">
+                    <label for="{{ content_form.file.id }}" class="form-label text-black">File (Video/Document)</label>
+                    {{ content_form.file(class="form-control-file", style="font-size: 1.1rem;") }}
+                </div>
+                {% if content_form.id.data %}
+                    <input type="hidden" name="contents-{{ loop.index0 }}-id" value="{{ content_form.id.data }}">
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary mt-3" style="font-size: 1.1rem; padding: 8px 20px;">{{ submit_label }}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

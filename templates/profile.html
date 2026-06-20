@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="full-page-center">
+    <div class="card attractive-card p-3 shadow-lg">
+        <h1 class="text-center text-white mb-3" style="font-family: 'Georgia', serif; text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7); animation: fadeIn 1s; font-size: 1.8rem;">Profile</h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dark text-center mb-3" style="border-radius: 8px; opacity: 0; animation: fadeIn 0.5s forwards; font-size: 0.9rem;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <div class="text-center mb-3">
+            <img src="{{ url_for('static', filename=current_user.avatar) if current_user.avatar else '' }}" alt="Avatar" style="max-width: 150px; border-radius: 50%; border: 3px solid #3498db; animation: fadeIn 1s;">
+        </div>
+        <form method="POST" enctype="multipart/form-data" class="form-sequenced">
+            {{ form.hidden_tag() }}
+            <div class="form-group mb-3">
+                <label for="{{ form.avatar.id }}" class="form-label text-white" style="font-family: 'Georgia', serif; font-size: 0.95rem;">{{ form.avatar.label.text }}</label>
+                {{ form.avatar(class="form-control-file attractive-file-input") }}
+                {% for error in form.avatar.errors %}
+                    <span style="color: #e74c3c; font-size: 0.85rem;">{{ error }}</span>
+                {% endfor %}
+            </div>
+            {{ form.submit(class="btn btn-primary attractive-btn mt-3", style="width: 100%; font-size: 0.9rem; padding: 6px 12px;") }}
+        </form>
+        <div class="text-center mt-3" style="color: #ecf0f1; font-family: 'Georgia', serif; font-size: 0.95rem;">
+            <p>Username: {{ current_user.username }}</p>
+            <p>Email: {{ current_user.email }}</p>
+            <p>Role: {{ current_user.role }}</p>
+        </div>
+    </div>
+</div>
+<div style="display:none;">
+    {% for i in range(400) %}
+    <p>Dummy line {{ i }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

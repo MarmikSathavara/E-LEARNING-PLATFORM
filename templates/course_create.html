@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Create Course{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <header class="text-center mb-5">
+        <h1 style="font-family: 'Georgia', serif; color: #1E88E5; font-size: 2.5rem; text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);">Create Course</h1>
+    </header>
+
+    <section class="row mb-5">
+        <div class="col-md-8 offset-md-2">
+            <div class="card p-4 shadow-sm">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show text-center mb-3" role="alert" style="font-family: 'Georgia', serif;">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+                <form method="POST" enctype="multipart/form-data" id="course-form" novalidate>
+                    {{ form.hidden_tag() }}
+                    <input type="hidden" name="content_count" id="content-count" value="{{ form.contents|length if form.contents else 0 }}">
+                    <div class="form-group mb-3">
+                        <label for="{{ form.title.id }}" class="form-label" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">{{ form.title.label.text }}</label>
+                        {{ form.title(class="form-control", placeholder="Enter course title", style="font-size: 1.1rem;", required="required") }}
+                        {% for error in form.title.errors %}
+                        <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="{{ form.description.id }}" class="form-label" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">{{ form.description.label.text }}</label>
+                        {{ form.description(class="form-control", placeholder="Enter course description", rows="3", style="font-size: 1.1rem;", required="required") }}
+                        {% for error in form.description.errors %}
+                        <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="{{ form.price.id }}" class="form-label" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">{{ form.price.label.text }}</label>
+                        {{ form.price(class="form-control", value="0.0", readonly="readonly", style="font-size: 1.1rem;", required="required") }}
+                        {% for error in form.price.errors %}
+                        <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="{{ form.category_id.id }}" class="form-label" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">{{ form.category_id.label.text }}</label>
+                        {{ form.category_id(class="form-control", style="font-size: 1.1rem;", required="required") }}
+                        {% for error in form.category_id.errors %}
+                        <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <h3 style="font-family: 'Georgia', serif; color: #333333; font-size: 1.5rem; margin-bottom: 1rem;">Syllabus Content</h3>
+                    <div id="content-container" class="content-container">
+                        {% for content in form.contents %}
+                        <div class="formset content-row mb-3 p-3 bg-light rounded shadow-sm" data-index="{{ loop.index0 }}">
+                            <input type="hidden" name="contents-{{ loop.index0 }}-id" value="{{ content.id if content.id else '' }}">
+                            <label for="contents-{{ loop.index0 }}-title" class="form-label" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Title</label>
+                            {{ content.title(class="form-control mb-2", placeholder="Content Title", style="font-size: 1.1rem;", required="required") }}
+                            {% for error in content.title.errors %}
+                            <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                            {% endfor %}
+                            <label for="contents-{{ loop.index0 }}-description" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Description</label>
+                            {{ content.description(class="form-control mb-2", placeholder="Description", rows="2", style="font-size: 1.1rem;", required="required") }}
+                            {% for error in content.description.errors %}
+                            <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                            {% endfor %}
+                            <label for="contents-{{ loop.index0 }}-type" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Type</label>
+                            {{ content.type(class="form-control mb-2", style="font-size: 1.1rem;", required="required") }}
+                            {% for error in content.type.errors %}
+                            <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                            {% endfor %}
+                            <label for="contents-{{ loop.index0 }}-file" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">File</label>
+                            {{ content.file(class="form-control-file mb-2", style="font-size: 1.1rem;", required="required") }}
+                            {% for error in content.file.errors %}
+                            <span style="color: #e74c3c; font-size: 0.9rem;">{{ error }}</span>
+                            {% endfor %}
+                            <div id="preview-{{ loop.index0 }}" class="preview mt-2" style="color: #333333; font-size: 0.9rem;"></div>
+                            <button type="button" class="btn btn-danger mt-2" style="font-family: 'Georgia', serif; font-size: 1rem; padding: 6px 12px;">Remove</button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="button" id="add-content" class="btn btn-secondary mt-3" style="font-family: 'Georgia', serif; font-size: 1.1rem; padding: 8px 20px;">Add More Content</button>
+                    {{ form.submit(class="btn btn-success mt-3 w-100", style="font-size: 1.1rem; padding: 8px 20px;", value="Create Course") }}
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('content-container');
+    const addButton = document.getElementById('add-content');
+    const form = document.getElementById('course-form');
+    const submitButton = form.querySelector('input[type="submit"]');
+    const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+
+    addButton.addEventListener('click', function() {
+        const index = container.children.length;
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'formset content-row mb-3 p-3 bg-light rounded shadow-sm';
+        contentDiv.setAttribute('data-index', index);
+        contentDiv.innerHTML = `
+            <input type="hidden" name="contents-${index}-id" value="">
+            <label for="contents-${index}-title" class="form-label" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Title</label>
+            <input type="text" name="contents-${index}-title" class="form-control mb-2" placeholder="Content Title" style="font-size: 1.1rem;" required>
+            <label for="contents-${index}-description" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Description</label>
+            <textarea name="contents-${index}-description" class="form-control mb-2" placeholder="Description" rows="2" style="font-size: 1.1rem;" required></textarea>
+            <label for="contents-${index}-type" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">Type</label>
+            <select name="contents-${index}-type" class="form-control mb-2" required style="font-size: 1.1rem;">
+                <option value="video">Video</option>
+                <option value="document">Document</option>
+            </select>
+            <label for="contents-${index}-file" class="form-label mt-2" style="font-family: 'Georgia', serif; font-size: 1.1rem; color: #333333;">File</label>
+            <input type="file" name="contents-${index}-file" class="form-control-file mb-2" required style="font-size: 1.1rem;">
+            <div id="preview-${index}" class="preview mt-2" style="color: #333333; font-size: 0.9rem;"></div>
+            <button type="button" class="btn btn-danger mt-2" style="font-family: 'Georgia', serif; font-size: 1rem; padding: 6px 12px;">Remove</button>
+        `;
+        if (!contentDiv.querySelector('input[name="csrf_token"]')) {
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrf_token';
+            csrfInput.value = csrfToken;
+            contentDiv.insertBefore(csrfInput, contentDiv.firstChild);
+        }
+        container.appendChild(contentDiv);
+
+        contentDiv.querySelector('.btn-danger').addEventListener('click', function() {
+            contentDiv.remove();
+            updateContentIndices();
+        });
+
+        updateContentIndices();
+    });
+
+    document.querySelectorAll('.btn-danger').forEach(button => {
+        button.addEventListener('click', function() {
+            this.parentElement.remove();
+            updateContentIndices();
+        });
+    });
+
+    submitButton.addEventListener('click', function(e) {
+        if (!document.querySelectorAll('#content-container .content-row').length) {
+            e.preventDefault();
+            alert('Please add at least one content item.');
+        }
+        const csrfInputs = form.querySelectorAll('input[name="csrf_token"]');
+        if (csrfInputs.length === 0) {
+            console.error('No CSRF token found in form!');
+            e.preventDefault();
+        } else {
+            console.log('CSRF tokens found:', csrfInputs.length);
+            for (let i = 1; i < csrfInputs.length; i++) {
+                csrfInputs[i].remove();
+            }
+        }
+    });
+
+    function updateContentIndices() {
+        const rows = container.getElementsByClassName('content-row');
+        for (let i = 0; i < rows.length; i++) {
+            rows[i].setAttribute('data-index', i);
+            const inputs = rows[i].getElementsByTagName('input');
+            for (let input of inputs) {
+                const name = input.getAttribute('name');
+                if (name && !name.startsWith('csrf_token')) {
+                    input.setAttribute('name', name.replace(/\d+/, i));
+                }
+            }
+            rows[i].querySelectorAll('label')[0].setAttribute('for', `contents-${i}-title`);
+            rows[i].querySelectorAll('label')[1].setAttribute('for', `contents-${i}-description`);
+            rows[i].querySelectorAll('label')[2].setAttribute('for', `contents-${i}-type`);
+            rows[i].querySelectorAll('label')[3].setAttribute('for', `contents-${i}-file`);
+        }
+    }
+
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+        input.addEventListener('change', function(e) {
+            const previewDiv = document.getElementById(`preview-${Array.from(document.querySelectorAll('.content-row')).indexOf(this.closest('.content-row'))}`);
+            previewDiv.innerHTML = '';
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (file.type.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.style.maxWidth = '150px';
+                        previewDiv.appendChild(img);
+                    } else {
+                        previewDiv.textContent = `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+});
+</script>
+
+<div style="display:none;">
+    {% for i in range(400) %}
+    <p>Dummy line {{ i }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

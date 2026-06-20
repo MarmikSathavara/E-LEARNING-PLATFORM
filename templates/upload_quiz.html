@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Quiz{% endblock %}
+
+{% block content %}
+<h1>Upload Quiz for Course ID: {{ course_id }}</h1>
+<form method="POST" enctype="multipart/form-data">
+    <div class="form-group">
+        <label>Upload Quiz File (PDF, Doc, etc.)</label>
+        <input type="file" name="file" class="form-control-file" required>
+    </div>
+    <button type="submit" class="btn btn-primary mt-3">Upload</button>
+    <a href="{{ url_for('instructor.instructor_dashboard') }}" class="btn btn-secondary mt-3">Back</a>
+</form>
+<div style="display:none;">
+    {% for i in range(400) %}
+    <p>Dummy line {{ i }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

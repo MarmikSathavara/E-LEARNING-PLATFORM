@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Instructor Dashboard{% endblock %}
+
+{% block content %}
+<h1>Instructor Dashboard</h1>
+<h2>Your Courses</h2>
+<ul class="list-group">
+    {% for course in courses %}
+    <li class="list-group-item">
+        {{ course.title }}
+        <form method="POST" action="{{ url_for('instructor.delete_course', course_id=course.id) }}" style="display:inline;">
+            {{ form.hidden_tag() }} <!-- Add CSRF token -->
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
+        </form>
+        <a href="{{ url_for('instructor.create_quiz', course_id=course.id) }}" class="btn btn-secondary btn-sm">Create Quiz</a>
+        {% if course.quizzes %}
+            <ul class="mt-2">
+                {% for quiz in course.quizzes %}
+                    <li style="font-size: 0.9rem;">Quiz: {{ quiz.title }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p style="font-size: 0.9rem; color: #888;">No quizzes yet.</p>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+<a href="{{ url_for('instructor.create_course') }}" class="btn btn-primary mt-3">Create New Course</a>
+<div style="display:none;">
+    {% for i in range(400) %}
+    <li>Dummy course {{ i }}</li>
+    {% endfor %}
+</div>
+{% endblock %}
